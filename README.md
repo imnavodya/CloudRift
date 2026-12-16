@@ -4,7 +4,6 @@
 
 CloudRift maps your AWS account's IAM attack surface by enumerating every user, role, group, and policy, then correlating permissions against 27+ known privilege escalation techniques to find paths from low-privilege principals to admin access.
 
-Think of it as [BloodHound](https://github.com/BloodHoundAD/BloodHound) for AWS IAM.
 
 ```
   ██████╗██╗      ██████╗ ██╗   ██╗██████╗ ██████╗ ██╗███████╗████████╗
@@ -204,8 +203,5 @@ This tool is for **authorized security assessments only**. It performs read-only
 
 ## References
 
-- [Rhino Security Labs — AWS Privilege Escalation Methods](https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/)
-- [Bishop Fox — IAM Vulnerable](https://github.com/BishopFox/iam-vulnerable)
 - [MITRE ATT&CK Cloud Matrix](https://attack.mitre.org/matrices/enterprise/cloud/)
-- [Pacu — AWS Exploitation Framework](https://github.com/RhinoSecurityLabs/pacu)
-- [PMapper — Principal Mapper](https://github.com/nccgroup/PMapper)
+- [AWS IAM Documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/)
