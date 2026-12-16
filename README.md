@@ -209,7 +209,3 @@ This tool is for **authorized security assessments only**. It performs read-only
 - [MITRE ATT&CK Cloud Matrix](https://attack.mitre.org/matrices/enterprise/cloud/)
 - [Pacu — AWS Exploitation Framework](https://github.com/RhinoSecurityLabs/pacu)
 - [PMapper — Principal Mapper](https://github.com/nccgroup/PMapper)
-
-## License
-
-MIT
