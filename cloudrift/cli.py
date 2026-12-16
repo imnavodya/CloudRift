@@ -96,6 +96,11 @@ def build_parser():
     )
 
     parser.add_argument(
+        "--demo", action="store_true",
+        help="Run against a built-in demo environment (no AWS account needed)",
+    )
+
+    parser.add_argument(
         "--version", "-v", action="version",
         version=f"CloudRift v{__version__}",
     )
@@ -123,33 +128,49 @@ def main():
     start_time = time.time()
 
     try:
-        collector = AWSCollector(
-            profile=args.profile,
-            region=args.region,
-            access_key=args.access_key,
-            secret_key=args.secret_key,
-            session_token=args.session_token,
-        )
+        if args.demo:
+            from cloudrift.demo import build_demo_environment
+            iam_data = build_demo_environment()
+            account_info = {
+                "account_id": iam_data["account_id"],
+                "caller_arn": f"arn:aws:iam::{iam_data['account_id']}:user/security-auditor",
+            }
+            if not args.quiet:
+                print("[*] Loading demo environment (Acme Corp)...")
+                print(f"[+] Account: {account_info['account_id']} (demo)")
+                print(f"[+] Loaded {len(iam_data['users'])} users, "
+                      f"{len(iam_data['roles'])} roles, "
+                      f"{len(iam_data['groups'])} groups, "
+                      f"{len(iam_data['policies'])} policies")
+                print()
+        else:
+            collector = AWSCollector(
+                profile=args.profile,
+                region=args.region,
+                access_key=args.access_key,
+                secret_key=args.secret_key,
+                session_token=args.session_token,
+            )
 
-        if not args.quiet:
-            print("[*] Authenticating to AWS...")
-        account_info = collector.get_account_info()
-        if not args.quiet:
-            print(f"[+] Account: {account_info['account_id']} ({account_info['caller_arn']})")
-            print()
+            if not args.quiet:
+                print("[*] Authenticating to AWS...")
+            account_info = collector.get_account_info()
+            if not args.quiet:
+                print(f"[+] Account: {account_info['account_id']} ({account_info['caller_arn']})")
+                print()
 
-        if not args.quiet:
-            print("[*] Enumerating IAM principals and policies...")
-        iam_data = collector.collect_all(
-            threads=args.threads,
-            principal_filter=args.principal,
-        )
-        if not args.quiet:
-            print(f"[+] Found {len(iam_data['users'])} users, "
-                  f"{len(iam_data['roles'])} roles, "
-                  f"{len(iam_data['groups'])} groups, "
-                  f"{len(iam_data['policies'])} policies")
-            print()
+            if not args.quiet:
+                print("[*] Enumerating IAM principals and policies...")
+            iam_data = collector.collect_all(
+                threads=args.threads,
+                principal_filter=args.principal,
+            )
+            if not args.quiet:
+                print(f"[+] Found {len(iam_data['users'])} users, "
+                      f"{len(iam_data['roles'])} roles, "
+                      f"{len(iam_data['groups'])} groups, "
+                      f"{len(iam_data['policies'])} policies")
+                print()
 
         if not args.quiet:
             print("[*] Analyzing privilege escalation paths...")

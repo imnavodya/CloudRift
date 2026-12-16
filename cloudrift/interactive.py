@@ -97,6 +97,7 @@ def run_interactive():
         ("AWS CLI Profile", "Use a configured AWS CLI profile"),
         ("Access Keys", "Enter AWS access key and secret key"),
         ("Environment Variables", "Use AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY"),
+        ("Demo Environment", "Run against built-in demo data (no AWS needed)"),
     ])
 
     profile = None
@@ -104,8 +105,12 @@ def run_interactive():
     access_key = None
     secret_key = None
     session_token = None
+    use_demo = False
 
-    if auth_mode == 0:
+    if auth_mode == 3:
+        use_demo = True
+        success("Demo environment selected — no AWS credentials needed")
+    elif auth_mode == 0:
         profile = prompt("AWS profile name", "default")
         region = prompt("AWS region", "us-east-1")
     elif auth_mode == 1:
@@ -171,23 +176,33 @@ def run_interactive():
     start_time = time.time()
 
     try:
-        info("Connecting to AWS...")
-        collector = AWSCollector(
-            profile=profile,
-            region=region,
-            access_key=access_key,
-            secret_key=secret_key,
-            session_token=session_token,
-        )
-        account_info = collector.get_account_info()
-        success(f"Account: {account_info['account_id']} ({account_info['caller_arn']})")
-        print()
+        if use_demo:
+            from cloudrift.demo import build_demo_environment
+            info("Loading demo environment (Acme Corp)...")
+            iam_data = build_demo_environment()
+            account_info = {
+                "account_id": iam_data["account_id"],
+                "caller_arn": f"arn:aws:iam::{iam_data['account_id']}:user/security-auditor",
+            }
+            success(f"Account: {account_info['account_id']} (demo)")
+        else:
+            info("Connecting to AWS...")
+            collector = AWSCollector(
+                profile=profile,
+                region=region,
+                access_key=access_key,
+                secret_key=secret_key,
+                session_token=session_token,
+            )
+            account_info = collector.get_account_info()
+            success(f"Account: {account_info['account_id']} ({account_info['caller_arn']})")
+            print()
 
-        info("Enumerating IAM principals and policies...")
-        iam_data = collector.collect_all(
-            threads=threads,
-            principal_filter=principal_filter,
-        )
+            info("Enumerating IAM principals and policies...")
+            iam_data = collector.collect_all(
+                threads=threads,
+                principal_filter=principal_filter,
+            )
         success(f"Found {len(iam_data['users'])} users, "
                 f"{len(iam_data['roles'])} roles, "
                 f"{len(iam_data['groups'])} groups, "
