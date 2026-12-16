@@ -8,6 +8,9 @@ dist/
 build/
 .eggs/
 
+# Demo data (local only)
+cloudrift/demo.py
+
 # Scan output files
 *.dot
 cloudrift_report.*
