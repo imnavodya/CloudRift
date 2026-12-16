@@ -97,7 +97,6 @@ def run_interactive():
         ("AWS CLI Profile", "Use a configured AWS CLI profile"),
         ("Access Keys", "Enter AWS access key and secret key"),
         ("Environment Variables", "Use AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY"),
-        ("Mock Data (Demo)", "Run with simulated IAM data — no AWS needed"),
     ])
 
     profile = None
@@ -105,7 +104,6 @@ def run_interactive():
     access_key = None
     secret_key = None
     session_token = None
-    use_mock = False
 
     if auth_mode == 0:
         profile = prompt("AWS profile name", "default")
@@ -123,9 +121,6 @@ def run_interactive():
             error("AWS_ACCESS_KEY_ID not set in environment")
             sys.exit(1)
         success("Found AWS credentials in environment variables")
-    elif auth_mode == 3:
-        use_mock = True
-        success("Using mock IAM data for demonstration")
 
     section("SCAN OPTIONS")
 
@@ -175,40 +170,31 @@ def run_interactive():
 
     start_time = time.time()
 
-    if use_mock:
-        from cloudrift.mock_data import build_mock_iam_data
-        iam_data = build_mock_iam_data()
-        account_info = {
-            "account_id": iam_data["account_id"],
-            "caller_arn": "arn:aws:iam::123456789012:user/demo-scanner",
-        }
-        success(f"Mock account: {account_info['account_id']}")
-    else:
-        try:
-            info("Connecting to AWS...")
-            collector = AWSCollector(
-                profile=profile,
-                region=region,
-                access_key=access_key,
-                secret_key=secret_key,
-                session_token=session_token,
-            )
-            account_info = collector.get_account_info()
-            success(f"Account: {account_info['account_id']} ({account_info['caller_arn']})")
-            print()
+    try:
+        info("Connecting to AWS...")
+        collector = AWSCollector(
+            profile=profile,
+            region=region,
+            access_key=access_key,
+            secret_key=secret_key,
+            session_token=session_token,
+        )
+        account_info = collector.get_account_info()
+        success(f"Account: {account_info['account_id']} ({account_info['caller_arn']})")
+        print()
 
-            info("Enumerating IAM principals and policies...")
-            iam_data = collector.collect_all(
-                threads=threads,
-                principal_filter=principal_filter,
-            )
-            success(f"Found {len(iam_data['users'])} users, "
-                    f"{len(iam_data['roles'])} roles, "
-                    f"{len(iam_data['groups'])} groups, "
-                    f"{len(iam_data['policies'])} policies")
-        except Exception as e:
-            error(f"AWS connection failed: {e}")
-            sys.exit(1)
+        info("Enumerating IAM principals and policies...")
+        iam_data = collector.collect_all(
+            threads=threads,
+            principal_filter=principal_filter,
+        )
+        success(f"Found {len(iam_data['users'])} users, "
+                f"{len(iam_data['roles'])} roles, "
+                f"{len(iam_data['groups'])} groups, "
+                f"{len(iam_data['policies'])} policies")
+    except Exception as e:
+        error(f"AWS connection failed: {e}")
+        sys.exit(1)
 
     print()
     info("Analyzing privilege escalation paths...")
