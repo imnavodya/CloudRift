@@ -7,7 +7,7 @@ venv/
 dist/
 build/
 .eggs/
-*.json
-!tests/*.json
-*.csv
+
+# Scan output files
 *.dot
+cloudrift_report.*

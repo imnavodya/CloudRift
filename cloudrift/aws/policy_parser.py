@@ -1,5 +1,4 @@
 import fnmatch
-import re
 
 
 class PolicyParser:
